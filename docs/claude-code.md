@@ -34,7 +34,7 @@ claude
 O projeto avança pelas fases do [`PLANO.md`](../PLANO.md), e o estado fica registrado no [`PROGRESSO.md`](../PROGRESSO.md). O ciclo em cada fase é:
 
 1. Abra o `claude` na pasta do projeto e diga onde você está. Exemplos de prompts:
-   - `Vamos começar a fase 0. Já comprei o Raspberry Pi Zero 2 W e o cartão SD. Me guie passo a passo.`
+   - `Vamos começar a fase 0. Já tenho o Raspberry Pi Zero W e comprei o cartão SD. Me guie passo a passo.`
    - `Continuando a fase 1: os sensores chegaram. Gere o diagrama de ligação e me explique como conectar.`
    - `Rodei o teste e deu este erro: (cole o erro). O que faço?`
 2. O Claude gera o código/peças/diagramas da fase, te dá o passo a passo físico e roda os testes em modo simulação.
@@ -52,9 +52,8 @@ O projeto avança pelas fases do [`PLANO.md`](../PLANO.md), e o estado fica regi
 
 ## 5. Rodando no Raspberry Pi (a partir da fase 0)
 
-Quando o Pi estiver funcionando, há duas opções:
+Quando o Pi estiver funcionando, o fluxo é um só: **Claude Code roda no seu computador** e você acessa o Pi por SSH — o Claude te dá os comandos para colar no terminal do Pi.
 
-- **Recomendada:** manter o Claude Code no seu computador e acessar o Pi por SSH — o Claude te dá os comandos para colar no terminal do Pi;
-- **Alternativa:** instalar o Claude Code direto no Pi (funciona em Linux ARM) e rodá-lo lá, na pasta clonada do projeto.
+> Nota: não dá para instalar o Claude Code no próprio Pi Zero W — o chip dele (ARMv6, 512 MB de RAM) não roda o Node.js necessário. Isso não faz falta: o Pi só executa o código; quem pensa é o Claude no seu computador.
 
 O deploy do código no Pi será sempre `git pull` dentro do Pi — outra razão para manter tudo commitado.

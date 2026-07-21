@@ -71,16 +71,18 @@ Compre por fase (a coluna "Fase" indica quando cada item é necessário) — ass
 
 | Item | Qtd | Preço aprox. | Fase | Observação |
 |---|---|---|---|---|
-| Raspberry Pi Zero 2 W (com pinos soldados) *ou* Pi 3/4 que já tenha | 1 | R$ 150–250 | 0 | Zero 2 W é suficiente; se comprar sem pinos ("headerless"), precisa soldar |
+| Raspberry Pi Zero W (v1) — **já tem** | 1 | R$ 0 | 0 | Dá conta de tudo neste projeto (sensores, relés, painel Flask, SQLite). Exige **Raspberry Pi OS 32-bit Lite** (o chip ARMv6 não roda 64-bit). Se estiver sem pinos, usar **header "hammer" de encaixe (sem solda)** ou soldar |
+| Header GPIO "hammer" (encaixe sem solda) — só se o Zero W estiver sem pinos | 1 | R$ 25–40 | 0 | Alternativa sem ferro de solda |
+| Regulador step-down 12V→5V ≥3A (ou UBEC) | 1 | R$ 15–25 | 5 | Alimenta o servo a partir da fonte 12V (o 5V do Pi **não** aguenta o pico do servo — reinicia o Zero W). GND comum com o Pi |
 | Cartão microSD 32 GB classe 10 | 1 | R$ 30–50 | 0 | Sistema operacional |
 | Fonte oficial p/ o Pi (5V) | 1 | R$ 40–80 | 0 | Fonte ruim = travamentos misteriosos |
 | Sensor de temperatura/umidade **SHT31 ou BME280** (módulo I2C) | 2 | R$ 25–50 cada | 1 | Dois sensores = redundância e segurança; são mais precisos e confiáveis que o DHT22 |
-| Módulo relé **4 canais 5V com optoacoplador** | 1 | R$ 25–40 | 2 | Liga/desliga aquecedor, umidificador e ventoinha |
-| Fonte 12V 10A chaveada | 1 | R$ 50–80 | 2 | Alimenta aquecedor e ventoinhas |
-| **Aquecedor PTC 12V com ventoinha (100–150 W)** | 1 | R$ 40–80 | 2 | ⚠️ Escolhido de propósito: funciona em 12V (baixa tensão, **seguro para leigos**) — evitamos mexer com 110/220V |
+| Módulo relé **4 canais 5V com optoacoplador, acionamento por nível baixo (low-level trigger) compatível com sinal 3,3V** | 1 | R$ 25–40 | 2 | Liga/desliga aquecedor, umidificador e ventoinha. ⚠️ Critério de compra: muitos relés "5V" não chaveiam com o sinal de 3,3V do Pi — confirmar no anúncio "funciona com 3.3V/Raspberry Pi" |
+| Fonte 12V 10A chaveada | 1 | R$ 50–80 | 2 | Alimenta aquecedor, ventoinhas e (via step-down) o servo |
+| **Aquecedor PTC 12V com ventoinha (máx. 100 W)** | 1 | R$ 40–80 | 2 | ⚠️ Escolhido de propósito: funciona em 12V (baixa tensão, **seguro para leigos**) — evitamos mexer com 110/220V. ⚠️ **Não comprar acima de 100 W**: 150 W a 12 V puxa 12,5 A, mais que a fonte de 10 A aguenta; 100 W (~8,3 A) deixa folga e é mais que suficiente para uma caixa de isopor de 40 L |
 | Ventoinha 12V 80 mm | 1–2 | R$ 15–25 cada | 3 | Circulação de ar (temperatura uniforme) |
-| Mini umidificador ultrassônico USB (ou módulo atomizador) | 1 | R$ 25–50 | 4 | Alternativa: só bandeja de água + esponja (grátis, menos controle) |
-| Servo de alto torque **MG996R** | 1 | R$ 30–50 | 5 | Motor da viragem dos ovos |
+| **Módulo atomizador ultrassônico com placa driver** (liga sozinho ao receber energia) | 1 | R$ 25–50 | 4 | ⚠️ **Não** comprar mini umidificador USB comum: a maioria tem botão touch e **não religa sozinha** quando o relé devolve a energia — inútil para automação. Plano A continua sendo bandeja de água + esponja (grátis) |
+| Servo de alto torque **MG996R** | 1 | R$ 30–50 | 5 | Motor da viragem dos ovos. Alimentado pelo step-down 12V→5V, **nunca** pelo 5V do Pi |
 | Buzzer ativo 5V + LEDs + resistores (kit) | 1 | R$ 15–25 | 7 | Alarme sonoro/visual |
 | Jumpers fêmea-fêmea e macho-fêmea (kit 40 un.) | 1 | R$ 15–25 | 1 | Conexões sem solda |
 | Protoboard 400 pontos | 1 | R$ 15–25 | 1 | Testes antes da montagem definitiva |
@@ -97,7 +99,7 @@ Compre por fase (a coluna "Fase" indica quando cada item é necessário) — ass
 | Filamento PETG | — | já tem | 3+ | Peças internas |
 | Filamento PLA | — | já tem | 3+ | Peças externas |
 
-**Total aproximado: R$ 550–950** (menos se já tiver um Pi).
+**Total aproximado: R$ 400–750** (o Pi Zero W já está em mãos).
 
 ### Peças que serão impressas na Bambu A1 (projetadas em OpenSCAD ao longo das fases)
 
@@ -118,10 +120,10 @@ Regra de ouro: **cada fase termina num checkpoint. Só siga adiante quando o che
 
 ### Fase 0 — Preparar o Raspberry Pi (só software + 1 LED)
 
-**Compras:** Pi, microSD, fonte, kit de LEDs/jumpers.
+**Compras:** microSD, fonte, kit de LEDs/jumpers (+ header hammer se o Zero W estiver sem pinos). O Pi Zero W já está em mãos.
 
 **Passos:**
-1. Gravar o Raspberry Pi OS no cartão SD (programa oficial "Raspberry Pi Imager", com Wi-Fi e SSH já configurados na gravação);
+1. Gravar o **Raspberry Pi OS Lite 32-bit** no cartão SD (programa oficial "Raspberry Pi Imager", com Wi-Fi e SSH já configurados na gravação) — no Zero W (v1) tem que ser a versão 32-bit;
 2. Ligar o Pi e acessá-lo pelo seu computador via SSH (o Claude te guia comando a comando);
 3. Criar o esqueleto do projeto em Python neste repositório;
 4. Ligar um LED a um pino GPIO e fazer o software piscá-lo.
@@ -187,7 +189,9 @@ Regra de ouro: **cada fase termina num checkpoint. Só siga adiante quando o che
 
 ### Fase 5 — Viragem automática dos ovos
 
-**Compras:** servo MG996R, tela plástica. **Impressões (PETG):** bandeja basculante, suporte do servo, braço de acionamento — o conjunto mecânico mais elaborado; o Claude projeta em OpenSCAD parametrizado pelo tamanho da sua caixa e dos ovos.
+**Compras:** servo MG996R, step-down 12V→5V (ou UBEC), tela plástica. **Impressões (PETG):** bandeja basculante, suporte do servo, braço de acionamento — o conjunto mecânico mais elaborado; o Claude projeta em OpenSCAD parametrizado pelo tamanho da sua caixa e dos ovos.
+
+> ⚠️ **Alimentação do servo:** o MG996R puxa picos de corrente que o 5V do Pi não fornece — ligado direto, ele **reinicia o Zero W**. Ele será alimentado pela fonte 12V através do step-down 5V, com o GND em comum com o Pi (só o fio de sinal vai ao GPIO). E o sinal PWM será gerado com **pigpio** (PWM por hardware/DMA) — o PWM por software comum faz o servo tremer no Zero W.
 
 **Passos:**
 1. *Bancada primeiro:* montar e testar o mecanismo **fora da caixa** — o servo inclina a bandeja ~45° para cada lado, suavemente;

@@ -27,8 +27,9 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ aprovado
 
 | Item | Fase | Status |
 |---|---|---|
-| Raspberry Pi (Zero 2 W ou 3/4) | 0 | ⬜ |
+| Raspberry Pi Zero W (v1) | 0 | ✅ já tenho |
 | Cartão microSD 32 GB + fonte do Pi | 0 | ⬜ |
+| Header GPIO "hammer" (só se o Zero W estiver sem pinos) | 0 | ⬜ verificar |
 | 2× sensor SHT31 ou BME280 (I2C) | 1 | ⬜ |
 | Protoboard + jumpers | 1 | ⬜ |
 | Módulo relé 4 canais 5V | 2 | ⬜ |
@@ -37,13 +38,14 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ aprovado
 | Caixa de isopor ≥ 40 L | 3 | ⬜ |
 | Ventoinha 12V 80 mm | 3 | ⬜ |
 | Termo-higrômetro de referência | 3 | ⬜ |
-| Umidificador ultrassônico USB + bandeja/esponja | 4 | ⬜ |
-| Servo MG996R + tela plástica | 5 | ⬜ |
+| Módulo atomizador ultrassônico com driver + bandeja/esponja | 4 | ⬜ |
+| Servo MG996R + step-down 12V→5V + tela plástica | 5 | ⬜ |
 | Buzzer + LEDs + resistores | 7 | ⬜ |
 
 ## Decisões tomadas
 
 - **2026-07-20** — Plano do projeto aprovado e mesclado na `main` (PR #1): 9 fases com checkpoints, aquecimento em 12V (segurança para leigo), OpenSCAD para peças 3D, WireViz para esquemas elétricos.
+- **2026-07-20** — Revisão crítica do plano. Placa definida: **Pi Zero W (v1)**, que o Tiago já tem (não será comprado outro). Consequências registradas no PLANO.md: OS 32-bit obrigatório; servo com PWM via pigpio; Claude Code roda só no computador (via SSH ao Pi). Correções na lista de materiais: PTC limitado a **100 W** (150 W excede a fonte de 10 A); servo alimentado por **step-down 12V→5V**, nunca pelo 5V do Pi; relé precisa ser compatível com sinal **3,3 V** (low-level trigger); umidificador tem que ser **módulo atomizador com driver** que religa sozinho (mini umidificador USB de botão touch não serve para automação).
 
 ## Pendências e notas
 
